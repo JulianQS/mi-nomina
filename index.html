@@ -107,7 +107,7 @@
           active: "emp_migrated",
           employees: [{
             id: "emp_migrated",
-            name: old.employee || "Empleada", last_name: "",
+            name: old.employee || "Empleado", last_name: "",
             cedula: "", phone: "", email: "",
             contract_start: old.initial_date,
             salary_history: [{ date: old.initial_date, amount: MONTHLY_MIN_WAGE, is_minimum: true, note: "Ingreso" }],
@@ -122,10 +122,10 @@
     // Returns an error reason, or null when the object is a usable database.
     function validateDB(db) {
       if (!db || typeof db !== 'object' || !Array.isArray(db.employees)) return 'falta la lista "employees"';
-      if (db.employees.length === 0) return 'no contiene empleadas';
+      if (db.employees.length === 0) return 'no contiene empleados';
       for (const e of db.employees) {
-        if (!e || typeof e !== 'object') return 'una empleada tiene formato inválido';
-        if (!e.id || !e.name) return 'una empleada no tiene "id" o "name"';
+        if (!e || typeof e !== 'object') return 'un empleado tiene formato inválido';
+        if (!e.id || !e.name) return 'un empleado no tiene "id" o "name"';
         if (!Array.isArray(e.salary_history)) return `"${e.name}" no tiene "salary_history"`;
       }
       return null;
@@ -494,7 +494,7 @@
       const today = new Date(); today.setHours(0,0,0,0);
       if (c.cesantias <= 0) return (
         <Card className="p-6 text-center">
-          <p className="text-sm text-gray-400">Sin cesantías para {prevYear} — empleada no había iniciado.</p>
+          <p className="text-sm text-gray-400">Sin cesantías para {prevYear} — empleado no había iniciado.</p>
         </Card>
       );
       const iDue = new Date(c.interesesDue); iDue.setHours(0,0,0,0);
@@ -631,13 +631,13 @@
       const [view, setView] = useState('list');
       if (view === 'enroll') {
         return (
-          <BottomSheet title="Nueva empleada" onClose={onClose}>
+          <BottomSheet title="Nuevo empleado" onClose={onClose}>
             <EnrollForm onSave={emp => { onEnroll(emp); onClose(); }} onBack={() => setView('list')} />
           </BottomSheet>
         );
       }
       return (
-        <BottomSheet title="Empleadas" onClose={onClose}>
+        <BottomSheet title="Empleados" onClose={onClose}>
           <div className="space-y-2 mb-4">
             {db.employees.map((emp, idx) => {
               const active = emp.id === db.active;
@@ -669,7 +669,7 @@
             <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clipRule="evenodd"/>
             </svg>
-            Enrolar nueva empleada
+            Enrolar nuevo empleado
           </button>
         </BottomSheet>
       );
@@ -1181,7 +1181,7 @@
 
           <button onClick={() => { if (confirm(`¿Eliminar a ${emp.name} ${emp.last_name} y todos sus registros? Esta acción no se puede deshacer.`)) onDelete(emp.id); }}
             className="w-full text-sm font-semibold text-red-600 py-3 rounded-xl hover:bg-red-50 transition-colors">
-            Eliminar empleada
+            Eliminar empleado
           </button>
         </div>
       );
@@ -1191,9 +1191,9 @@
       return (
         <Card className="p-6 text-center space-y-3">
           <p className="text-base font-bold text-gray-800">Bienvenida</p>
-          <p className="text-sm text-gray-500">Aún no hay empleadas registradas. Enrola la primera para empezar a llevar su nómina y vacaciones.</p>
+          <p className="text-sm text-gray-500">Aún no hay empleados registrados. Enrola el primero para empezar a llevar su nómina y vacaciones.</p>
           <button onClick={onAdd} className="w-full bg-indigo-600 text-white rounded-xl py-2.5 text-sm font-semibold hover:bg-indigo-700 transition-colors">
-            Enrolar primera empleada
+            Enrolar primer empleado
           </button>
           <p className="text-xs text-gray-400">¿Tienes un archivo exportado? Usa «Importar» arriba.</p>
         </Card>
@@ -1260,7 +1260,7 @@
       }
 
       async function exportJSON() {
-        if (db.employees.length === 0) { alert('Aún no hay empleadas para exportar.'); return; }
+        if (db.employees.length === 0) { alert('Aún no hay empleados para exportar.'); return; }
         const name = `mi_nomina_${new Date().toISOString().slice(0,10)}.json`;
         const json = JSON.stringify(db, null, 2);
         const file = new File([json], name, { type: 'application/json' });
@@ -1289,7 +1289,7 @@
           const problem = validateDB(next);
           if (problem) { alert('Archivo inválido: ' + problem + '.'); return; }
           const n = next.employees.length;
-          if (!confirm(`¿Reemplazar los datos actuales con ${n} empleada${n===1?'':'s'} del archivo? Esta acción no se puede deshacer.`)) return;
+          if (!confirm(`¿Reemplazar los datos actuales con ${n} empleado${n===1?'':'s'} del archivo? Esta acción no se puede deshacer.`)) return;
           if (!next.employees.some(emp => emp.id === next.active)) next = { ...next, active: next.employees[0].id };
           setDb(next);
         };
@@ -1312,16 +1312,16 @@
             <div className="max-w-lg mx-auto flex items-start justify-between">
               <div>
                 <button onClick={() => setShowPicker(true)} className="group text-left">
-                  <p className="text-indigo-300 text-xs font-semibold uppercase tracking-widest">{emp ? 'Empleada activa' : 'Mi Nómina'}</p>
+                  <p className="text-indigo-300 text-xs font-semibold uppercase tracking-widest">{emp ? 'Empleado activo' : 'Mi Nómina'}</p>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <h1 className="text-white text-2xl font-black">{emp ? `${emp.name} ${emp.last_name}` : 'Sin empleadas'}</h1>
+                    <h1 className="text-white text-2xl font-black">{emp ? `${emp.name} ${emp.last_name}` : 'Sin empleados'}</h1>
                     <svg className="w-5 h-5 text-indigo-300 group-hover:text-white transition-colors mt-0.5" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd"/>
                     </svg>
                   </div>
                 </button>
                 <p className="text-indigo-300 text-xs capitalize mt-0.5">{todayStr}</p>
-                {db.employees.length>1 && <p className="text-indigo-400 text-xs mt-0.5">{db.employees.length} empleadas registradas</p>}
+                {db.employees.length>1 && <p className="text-indigo-400 text-xs mt-0.5">{db.employees.length} empleados registrados</p>}
               </div>
               <div className="flex gap-2 mt-1">
                 {importLabel("tap cursor-pointer bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-2 rounded-xl transition-colors border border-white/20", "Importar")}
