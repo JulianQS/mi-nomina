@@ -29,7 +29,7 @@ The file is a single ~1000-line script block. Sections are marked with `// ─�
 
 | Section | Purpose |
 |---|---|
-| CONSTANTS | `MONTHLY_MIN_WAGE`, `MONTHLY_TRANSPORT`, `MONTHLY_ACCRUAL` — update each January |
+| CONSTANTS | `WAGE_HISTORY` (minimum wage and transport by year — add an entry each January), `MONTHLY_MIN_WAGE` (derived: current year's entry), `MONTHLY_ACCRUAL` |
 | STORAGE / MIGRATION | `loadDB()` / `saveDB()` — reads `mi_nomina_db` from localStorage, migrates legacy `pto_db` format |
 | DATE HELPERS | Pure functions for month-end dates and accrual counting |
 | PTO CALCULATIONS | `calcAccrued`, `calcTaken`, `calcBalance` — all take an `emp` object |
@@ -47,8 +47,8 @@ State is kept entirely in the `App` component. There is no router — tabs (`pto
 
 ## Colombia payroll rules encoded in the app
 
-- Monthly min wage: `MONTHLY_MIN_WAGE = 1_750_905` COP (2026)
-- Transport subsidy: `MONTHLY_TRANSPORT = 249_095` COP/month — only for employees earning ≤ 2× min wage
+- Monthly min wage: `WAGE_HISTORY[year].minWage` (2026: 1,750,905 COP)
+- Transport subsidy: `WAGE_HISTORY[year].transport` (2026: 249,095 COP/month) — only for employees earning ≤ 2× min wage
 - Social security deduction: 8% of quincena salary (health 4% + pension 4%)
 - PTO accrual: 1.25 days/month (15 days/year), accrued at end of each month
 - Prima de servicios: `(monthly_salary + transport_if_eligible) × days / 360`; due Jun 30 (1st sem) and Dec 20 (2nd sem)
@@ -57,12 +57,12 @@ State is kept entirely in the `App` component. There is no router — tabs (`pto
 
 ## Updating for a new year
 
-Change two constants near the top of the `<script>` block, add the new year to the quincena year dropdown (search for `2025,2026,2027`), and bump `CACHE_VERSION` in `sw.js` so installed apps update.
+Add the year's entry to `WAGE_HISTORY` near the top of the `<script>` block, add the new year to the quincena year dropdown (search for `2025,2026,2027`), and bump `CACHE_VERSION` in `sw.js` so installed apps update.
 
 ## Data schema
 
 See README.md for the full JSON shape. Key points:
 - `salary_history` is an array of dated entries; `getEffectiveSalary` picks the most recent entry on or before the target date.
-- `is_minimum: true` means the amount is ignored and `MONTHLY_MIN_WAGE` is used instead, so minimum-wage employees auto-update when the constant changes.
+- `is_minimum: true` means the amount is ignored and the `WAGE_HISTORY` minimum wage for the target date's year is used instead, so minimum-wage employees auto-update each year.
 - `pto_events` uses negative days (absences); accrual is computed separately.
 - `paid_obligations` (optional) is an array of `{ type, key, amount, paidDate }` records. Absence of the field means nothing is marked paid. Used by `upcomingObligations` to filter the agenda. Key format: `"<type>_<YYYY-MM-DD>"` (ISO due date).

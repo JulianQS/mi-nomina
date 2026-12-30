@@ -58,12 +58,13 @@ Always computed to the full semester end date regardless of payment date. Prorat
 
 ## Updating for a new year
 
-Two constants at the top of `index.html`:
+Add the year's entry to `WAGE_HISTORY` at the top of `index.html`:
 
 ```js
-const MONTHLY_MIN_WAGE  = 1750905;  // update each January
-const MONTHLY_TRANSPORT = 249095;   // update each January
+2027: { minWage: 1927746, transport: 294254 },
 ```
+
+The app picks the entry for the current year automatically.
 
 Also add the new year to the quincena year dropdown (search for `2025,2026,2027`), and bump `CACHE_VERSION` in `sw.js` when you deploy so installed phones pick up the new constants.
 
